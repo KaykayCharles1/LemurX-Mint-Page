@@ -6,6 +6,8 @@ import { formatEther } from "viem";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { sepolia } from "wagmi/chains";
 import { LEMURX_ABI, LEMURX_CONTRACT_ADDRESS } from "../app/lib/contracts";
+import { ipfsToHttp, NftMetadata } from "../app/lib/ipfs";
+
 
 export default function Home() {
   const { address, isConnected, chain } = useAccount();
