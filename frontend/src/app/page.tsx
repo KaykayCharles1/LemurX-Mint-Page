@@ -62,7 +62,41 @@ export default function Home() {
     refetchMintPrice();
     refetchMaxSupply();
     refetchTotalMinted();
-  }, [isConfirmed, refetchMintPrice, refetchMaxSupply, refetchTotalMinted])
+  }, [isConfirmed, refetchMintPrice, refetchMaxSupply, refetchTotalMinted]);
+
+  //Declare state variables specifically for Metadata values
+  const [metadata, setMetadata] = useState<NftMetadata | null>(null);
+  const [metadataError, setMetadataError] = useState("");
+  const [isMetadataLoading, setIsMetadataLoading] = useState(false);
+
+  useEffect (()=> {
+    async function loadMetadata() {
+      if(!tokenUri) return;
+
+      try {
+        setIsMetadataLoading(true);
+        setMetadataError("");
+
+        const metadataUrl = ipfsToHttp(tokenUri);
+        const response = await fetch(metadataUrl);
+
+        if(!response.ok) {
+          throw new Error("Failed to fetch Metadata from IPFS Gateway")
+        }
+
+        const data = (await response.json()) as NftMetadata;
+        setMetadata(data);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Unable to load Metadata"
+        setMetadataError(message);
+      } finally {
+        setIsMetadataLoading(false);
+      }
+    }
+
+    loadMetadata();
+  }, [tokenUri]);
 
 
   function handleMint() {
