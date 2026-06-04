@@ -7,7 +7,7 @@ import {Options} from "../lib/openzeppelin-foundry-upgrades/src/Options.sol";
 
 contract UpgradeLemurX is Script{
     function run() external{
-        address proxyAddress = 0x71345D7CE5F508f669965651BCbb0CB25A4834E0;
+        address proxyAddress = 0xab5E6489A2f3cF91F3c8157Fc3e306758DF3c477;
 
         vm.startBroadcast();
 

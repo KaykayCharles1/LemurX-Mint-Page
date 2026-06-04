@@ -7,9 +7,9 @@ import {Upgrades} from "../lib/openzeppelin-foundry-upgrades/src/Upgrades.sol";
 
 contract DeployLemurX is Script {
     function run() external returns (LemurX) {
-        uint256 mintPrice = 0.001 ether;
+        uint256 mintPrice = 0.0001 ether;
         uint256 maxSupply = 100;
-        string memory baseTokenURI = "ipfs://your-placeholder-folder/";
+        string memory baseTokenURI = "ipfs://bafybeihrgflqyksgxpf2mh7loorwogjbtvhonl6wlfmn3paibczq37u4ei/";
 
         vm.startBroadcast();
 

@@ -1,4 +1,4 @@
-export const LEMURX_CONTRACT_ADDRESS = "0x71345D7CE5F508f669965651BCbb0CB25A4834E0" as const;
+export const LEMURX_CONTRACT_ADDRESS = "0xab5E6489A2f3cF91F3c8157Fc3e306758DF3c477" as const;
 export const LEMURX_ABI = [
     {
         type: "function",

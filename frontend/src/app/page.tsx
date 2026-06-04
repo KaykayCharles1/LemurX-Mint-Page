@@ -5,13 +5,22 @@ import { useState, useEffect } from "react";
 import { formatEther } from "viem";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { sepolia } from "wagmi/chains";
-import { LEMURX_ABI, LEMURX_CONTRACT_ADDRESS } from "../app/lib/contracts";
-import { ipfsToHttp, NftMetadata } from "../app/lib/ipfs";
+import { LEMURX_ABI, LEMURX_CONTRACT_ADDRESS } from "./lib/contracts";
+import { ipfsToHttp, ipfsToProxy, NftMetadata } from "./lib/ipfs";
+import Image from "next/image";
 
 
 export default function Home() {
   const { address, isConnected, chain } = useAccount();
   const [txError, setTxError] = useState<string>("");
+
+  //Declare state variables specifically for Metadata values
+  const [metadata, setMetadata] = useState<NftMetadata | null>(null);
+  const [metadataError, setMetadataError] = useState("");
+  const [isMetadataLoading, setIsMetadataLoading] = useState(false);
+
+  const [previewTokenId, setPreviewTokenId] = useState<bigint>(1n); // Starts at 1n as a fallback
+
 
   const {data: mintPrice, refetch: refetchMintPrice} = useReadContract({
     address: LEMURX_CONTRACT_ADDRESS,
@@ -35,7 +44,7 @@ export default function Home() {
     address: LEMURX_CONTRACT_ADDRESS,
     abi: LEMURX_ABI,
     functionName: "tokenURI",
-    args: [1n],
+    args: [previewTokenId],
   });
 
   const isWrongNetwork = isConnected && chain?.id !== sepolia.id ;
@@ -51,6 +60,15 @@ export default function Home() {
     isSuccess: isConfirmed
   } = useWaitForTransactionReceipt({hash,});
 
+  //This watches your transaction receipt. The moment a mint succeeds, it finds the Token ID!
+  useEffect(() => {
+    if (isConfirmed && hash && totalMinted !== undefined) {
+      // Optional: You can temporarily hardcode this to 11n to test your theory instantly!
+      setPreviewTokenId(totalMinted); 
+    }
+  }, [isConfirmed, hash, totalMinted]);
+
+
   const isSoldOut = 
     totalMinted !== undefined &&
     maxSupply !== undefined &&
@@ -64,10 +82,6 @@ export default function Home() {
     refetchTotalMinted();
   }, [isConfirmed, refetchMintPrice, refetchMaxSupply, refetchTotalMinted]);
 
-  //Declare state variables specifically for Metadata values
-  const [metadata, setMetadata] = useState<NftMetadata | null>(null);
-  const [metadataError, setMetadataError] = useState("");
-  const [isMetadataLoading, setIsMetadataLoading] = useState(false);
 
   useEffect (()=> {
     async function loadMetadata() {
@@ -78,6 +92,8 @@ export default function Home() {
         setMetadataError("");
 
         const metadataUrl = ipfsToHttp(tokenUri);
+        console.log("The token Uri:", tokenUri)
+        console.log("THE ACTUAL LINK IS:", metadataUrl);
         const response = await fetch(metadataUrl);
 
         if(!response.ok) {
@@ -85,6 +101,9 @@ export default function Home() {
         }
 
         const data = (await response.json()) as NftMetadata;
+        console.log("This is data:", data)
+        console.log("This is image:", data.image)
+        console.log("This is https image:", ipfsToHttp(data.image))
         setMetadata(data);
       } catch (error) {
         const message =
@@ -217,11 +236,70 @@ export default function Home() {
 
 
           </div>
+
+          <div className="flex items-center space-x-3 bg-gray-50 p-4 rounded-xl border border-black/5 max-w-2xl w-full mb-4">
+            <label className="text-sm font-medium text-grey-600">Preview Token ID:</label>
+            <input
+              type="number"
+              value={previewTokenId.toString()}
+              onChange={(e) => {
+                const val = BigInt(e.target.value || "1");
+                setPreviewTokenId(val);
+              }}
+              className="w-20 px-3 py-1.5 rounded-lg border border-black/10 text-center font-semibold bg-white"
+              min="1"
+            />
+          </div>
+
+          
+          <section className="w-full max-w-2xl space-y-4 rounded-2xl border border-black/10 p-6 shadow-sm">
+            <h2 className="text-2xl font-semibold ">NFT Preview</h2>
+
+            {isMetadataLoading && <p>Loading Metadata...</p>}
+            {metadataError && <p className="text-red-700">{metadataError}</p>}
+            
+            {metadata && (
+              <div className="space-y-4">
+                <div className="w-full aspect-square overflow-hidden rounded-2xl border border-black/10 bg-gray-50 relative">
+                  {metadata?.image ? (
+                    <Image
+                      src={ipfsToProxy(metadata.image)}
+                      alt={metadata.name || "NFT Preview"}
+                      fill
+                      className="w-full h-full object-cover block"
+                      unoptimized
+                    />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+                        No image data found
+                      </div>
+                  )}
+                </div>
+                  
+                <div>
+                  <p className="text-2xl font-semibold">{metadata.name || "Unnamed NFT"}</p>
+                  <p className="text-grey-600">{metadata.description || "No description provided"}</p>
+                </div>
+
+                {metadata.attributes && metadata.attributes.length > 0 && (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {metadata.attributes.map((attribute) => (
+                      <div
+                        key={`${attribute.trait_type}-${attribute.value}`}
+                        className="rounded-xl border border-black/10 p-3"
+                      >
+                        <p className="text-sm text-gray-500">{attribute.trait_type}</p>
+                        <p className="font-medium">{attribute.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
         </section>
       )}
     </main>
   );
+  
 }
-
-      
-

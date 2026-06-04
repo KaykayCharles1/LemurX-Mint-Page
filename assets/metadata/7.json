@@ -1,0 +1,19 @@
+{
+  "name": "LemurX #7",
+  "description": "LemurX is a beginner-built NFT collection deployed on Sepolia.",
+  "image": "ipfs://bafybeihevjkd6gxyvajbod2a3v4grim3uavco64l3vrlpv5lizluwz73qu/7.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Garden"
+    },
+    {
+      "trait_type": "Mood",
+      "value": "Bored"
+    },
+    {
+      "trait_type": "Generation",
+      "value": "Seventh"
+    }
+  ]
+}
